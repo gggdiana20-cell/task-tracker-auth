@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Авторизация | Task Tracker</title>
+</head>
+<body>
+
+    <h1>Подключение к Task Tracker</h1>
+
+    <p id="status-message">Проверяем запрос авторизации...</p>
+
+    <section id="login-section" hidden>
+        <h2>Вход в аккаунт</h2>
+
+        <form id="login-form">
+            <input
+                type="email"
+                id="email"
+                placeholder="Электронная почта"
+                autocomplete="username"
+                required
+            >
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Пароль"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit">Войти</button>
+        </form>
+    </section>
+
+    <section id="consent-section" hidden>
+        <h2>Запрос на подключение</h2>
+
+        <p>Приложение: <strong id="client-name"></strong></p>
+        <p>Ваш аккаунт: <span id="user-email"></span></p>
+
+        <h3>Запрашиваемые разрешения</h3>
+
+        <ul id="permissions-list"></ul>
+
+        <button id="approve-button" disabled>
+            Разрешить доступ
+        </button>
+
+        <button id="deny-button" disabled>
+            Отказать
+        </button>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="consent.js"></script>
+
+</body>
+</html>
