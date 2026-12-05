@@ -79,19 +79,8 @@ async function initializeConsent() {
     }
 
     if (!("authorization_id" in authorizationDetails)) {
-        if (!authorizationDetails.redirect_url) {
-            statusMessage.textContent =
-                "Ошибка: отсутствует адрес перенаправления.";
-            return;
-        }
-
         statusMessage.textContent =
-            "Перенаправляем в подключаемое приложение...";
-
-        window.location.assign(
-            authorizationDetails.redirect_url
-        );
-
+            "Для нового согласия отключите dot.active, отзовите прежнее разрешение и подключите приложение заново.";
         return;
     }
 
@@ -148,7 +137,7 @@ async function initializeConsent() {
     const accessRestriction = document.createElement("li");
 
     accessRestriction.textContent =
-        "Создание, изменение и удаление задач недоступны.";
+        "Создание задач, изменение названий, описаний и сроков, завершение и повторное открытие задач. Безвозвратное удаление недоступно.";
 
     permissionsList.appendChild(accessRestriction);
 
@@ -159,7 +148,6 @@ async function initializeConsent() {
 
     approveButton.disabled = false;
     denyButton.disabled = false;
-
 }
 
 loginForm.addEventListener("submit", async (event) => {
@@ -205,11 +193,24 @@ async function handleAuthorization(approved) {
     approveButton.disabled = true;
     denyButton.disabled = true;
 
+    let writeGrantAttempted = false;
+
     statusMessage.textContent = approved
         ? "Предоставляем доступ..."
         : "Отклоняем запрос...";
 
     try {
+        if (approved) {
+            writeGrantAttempted = true;
+
+            const { data: granted, error: grantError } =
+                await supabaseClient.rpc("dotactive_grant_write");
+
+            if (grantError || granted !== true) {
+                throw new Error("Не удалось сохранить согласие");
+            }
+        }
+
         const { data, error } = approved
             ? await supabaseClient.auth.oauth.approveAuthorization(
                 authorizationId,
@@ -230,8 +231,27 @@ async function handleAuthorization(approved) {
         window.location.assign(data.redirect_url);
 
     } catch {
+        if (writeGrantAttempted) {
+            try {
+                const { data: revoked, error: revokeError } =
+                    await supabaseClient.rpc("dotactive_revoke_write");
+
+                if (revokeError || revoked !== true) {
+                    throw new Error("Ошибка отзыва согласия");
+                }
+            } catch {
+                statusMessage.textContent =
+                    "Авторизация не завершена. " +
+                    "Не удалось подтвердить отзыв разрешения. " +
+                    "Не подключайте приложение повторно до проверки доступа.";
+
+                return;
+            }
+        }
+
         statusMessage.textContent =
-            "Не удалось обработать запрос авторизации. Обновите страницу.";
+            "Не удалось обработать запрос авторизации. " +
+            "Обновите страницу.";
     }
 }
 
