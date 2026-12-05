@@ -96,7 +96,7 @@ async function initializeConsent() {
     }
 
     const allowedClientId =
-        "c4507a2e-cffb-49ae-9845-0eac32d4d512";
+        "ff64d013-ecba-4088-ae42-d80b38d1900a";
 
     if (authorizationDetails.client?.id !== allowedClientId) {
         statusMessage.textContent =
