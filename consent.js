@@ -79,8 +79,18 @@ async function initializeConsent() {
     }
 
     if (!("authorization_id" in authorizationDetails)) {
+        const redirectUrl = authorizationDetails.redirect_url;
+
+        if (typeof redirectUrl !== "string" || !redirectUrl.trim()) {
+            statusMessage.textContent =
+                "Не удалось продолжить авторизацию.";
+            return;
+        }
+
         statusMessage.textContent =
-            "Для нового согласия отключите dot.active, отзовите прежнее разрешение и подключите приложение заново.";
+            "Продолжаем авторизацию с ранее выданным согласием...";
+
+        window.location.assign(redirectUrl);
         return;
     }
 
