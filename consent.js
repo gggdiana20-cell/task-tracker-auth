@@ -140,14 +140,14 @@ async function initializeConsent() {
     const tasksPermission = document.createElement("li");
 
     tasksPermission.textContent =
-        "Чтение ваших задач, описаний, сроков и статусов выполнения.";
+        "Чтение ваших задач, описаний, сроков, статусов выполнения, категорий и подкатегорий.";
 
     permissionsList.appendChild(tasksPermission);
 
     const accessRestriction = document.createElement("li");
 
     accessRestriction.textContent =
-        "Создание задач, изменение названий, описаний и сроков, завершение и повторное открытие задач. Безвозвратное удаление недоступно.";
+        "Создание и редактирование задач, изменение сроков, завершение и повторное открытие задач. Создание категорий и подкатегорий, распределение и перемещение задач между ними. Удаление задач, категорий и подкатегорий недоступно.";
 
     permissionsList.appendChild(accessRestriction);
 
@@ -214,7 +214,7 @@ async function handleAuthorization(approved) {
             writeGrantAttempted = true;
 
             const { data: granted, error: grantError } =
-                await supabaseClient.rpc("dotactive_grant_write");
+                await supabaseClient.rpc("dotactive_grant_write_v3");
 
             if (grantError || granted !== true) {
                 throw new Error("Не удалось сохранить согласие");
